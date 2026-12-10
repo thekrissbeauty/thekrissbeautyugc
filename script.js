@@ -1,68 +1,3 @@
-// NAVBAR
-const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => {
-  navbar.classList.toggle('scrolled', window.scrollY > 60);
-});
-
-// HAMBURGER
-const hamburger = document.getElementById('hamburger');
-const navLinks = document.getElementById('navLinks');
-hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
-document.querySelectorAll('.nav-links a').forEach(link => {
-  link.addEventListener('click', () => navLinks.classList.remove('open'));
-});
-
-// TYPEWRITER
-const phrases = ['UGC Creator', 'Content Strategist', 'Chronic Illness Advocate', 'Beauty & Wellness Creator', 'Storytelling Specialist'];
-let phraseIndex = 0, charIndex = 0, deleting = false;
-const typeEl = document.getElementById('heroTypewriter');
-
-function type() {
-  const current = phrases[phraseIndex];
-  if (!deleting) {
-    typeEl.textContent = current.slice(0, charIndex + 1);
-    charIndex++;
-    if (charIndex === current.length) { deleting = true; setTimeout(type, 2000); return; }
-  } else {
-    typeEl.textContent = current.slice(0, charIndex - 1);
-    charIndex--;
-    if (charIndex === 0) { deleting = false; phraseIndex = (phraseIndex + 1) % phrases.length; }
-  }
-  setTimeout(type, deleting ? 50 : 80);
-}
-setTimeout(type, 800);
-
-// COUNTING STATS
-function animateCount(el, target, divide) {
-  const duration = 2000;
-  const start = performance.now();
-  function update(now) {
-    const elapsed = now - start;
-    const progress = Math.min(elapsed / duration, 1);
-    const ease = 1 - Math.pow(1 - progress, 3);
-    let val = Math.round(target * ease);
-    if (divide) val = (val / divide).toFixed(val % divide === 0 ? 0 : 1);
-    el.textContent = val;
-    if (progress < 1) requestAnimationFrame(update);
-  }
-  requestAnimationFrame(update);
-}
-
-let statsCounted = false;
-const statsObserver = new IntersectionObserver((entries) => {
-  if (entries[0].isIntersecting && !statsCounted) {
-    statsCounted = true;
-    document.querySelectorAll('.stat-item').forEach(item => {
-      const countEl = item.querySelector('.count');
-      const target = parseInt(item.dataset.target);
-      const divide = item.dataset.divide ? parseInt(item.dataset.divide) : null;
-      animateCount(countEl, target, divide);
-    });
-  }
-}, { threshold: 0.3 });
-statsObserver.observe(document.getElementById('stats'));
-
-// VIDEO DATA with real TikTok links
 const videos = {
   beauty: [
     { views: '826.8K', title: 'ChatGPT for Lab Results', url: 'https://www.tiktok.com/@thekrissbeauty/video/7480322387376885035' },
@@ -157,57 +92,51 @@ document.querySelectorAll('.vtab').forEach(tab => {
 });
 renderVideos('beauty');
 
-// FAQ
-document.querySelectorAll('.faq-q').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const item = btn.parentElement;
-    const answer = item.querySelector('.faq-a');
-    const isOpen = btn.classList.contains('open');
-    document.querySelectorAll('.faq-q').forEach(b => {
-      b.classList.remove('open');
-      b.parentElement.querySelector('.faq-a').style.display = 'none';
-    });
-    if (!isOpen) { btn.classList.add('open'); answer.style.display = 'block'; }
-  });
-});
 
-// CONTACT FORM
-document.getElementById('contactForm').addEventListener('submit', function(e) {
-  e.preventDefault();
-  this.style.display = 'none';
-  document.getElementById('formSuccess').style.display = 'block';
-  const name = this.name.value;
-  const email = this.email.value;
-  const company = this.company.value;
-  const budget = this.budget.value;
-  const message = this.message.value;
-  const subject = encodeURIComponent(`UGC Inquiry from ${company || name}`);
-  const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nCompany: ${company}\nBudget: ${budget}\n\n${message}`);
-  window.location.href = `mailto:thekrissbeauty@gmail.com?subject=${subject}&body=${body}`;
-});
+const $=id=>document.getElementById(id), money=n=>'$'+n.toLocaleString('en-US'); let selection='';
+function update(){const n=Number($('tier').value), t=Number($('term').value), a=Number($('activation').value), base={3:1700,5:2700,10:5000}[n], usage={1:'90 days',3:'6 months',6:'12 months'}[t]; $('monthly').textContent=money(base+a); $('summary').textContent=`${n} concepts / ${n*2} variations monthly · ${usage} paid usage per batch`; $('total').textContent=`${t}-month base: ${money(base*t)} · with selected activations: ${money((base+a)*t)}`; selection=`${n} concepts / ${n*2} variations monthly; ${t} months; ${usage} paid usage per batch; activation: ${$('activation').selectedOptions[0].text}; estimated ${money(base+a)}/month`; }
+['tier','term','activation'].forEach(id=>$(id).addEventListener('change',update)); document.querySelectorAll('.choose').forEach(b=>b.addEventListener('click',()=>{$('tier').value=b.dataset.tier;update()})); $('inquire').addEventListener('click',()=>{$('selection').value=selection}); update(); $('contactForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget); const body=Array.from(f.entries()).map(([k,v])=>`${k}: ${v}`).join('\n'); location.href='mailto:thekrissbeauty@gmail.com?subject='+encodeURIComponent('Creative partnership inquiry: '+f.get('company'))+'&body='+encodeURIComponent(body); $('status').textContent='Your email draft is ready to send in your email app. If it did not open, email me directly.';});
 
-// FADE-IN ANIMATIONS
-const fadeEls = document.querySelectorAll('.pkg-card, .roas-card, .brand-pill, .tl-item, .addon-card, .faq-item, .stat-item');
-fadeEls.forEach(el => el.classList.add('fade-in'));
-const fadeObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      setTimeout(() => entry.target.classList.add('visible'), 80 * (Array.from(fadeEls).indexOf(entry.target) % 6));
-      fadeObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1 });
-fadeEls.forEach(el => fadeObserver.observe(el));
+// One-shot editorial motion, with static fallback and reduced-motion support.
+(()=>{
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const type=document.querySelector('.hero-type');
+ const phrase=type.textContent;
+ type.setAttribute('aria-label',phrase);
+ type.textContent='';
+ // Keep each word together and reserve its final width to avoid layout shifts.
+ const chars=[];
+ phrase.split(' ').forEach((word,i)=>{
+   if(i)type.append(document.createTextNode(' '));
+   const group=document.createElement('span');group.style.whiteSpace='nowrap';group.setAttribute('aria-hidden','true');
+   for(const letter of word){const c=document.createElement('span');c.className='type-char';c.textContent=letter;group.append(c);chars.push(c)}
+   type.append(group);
+ });
+ document.body.classList.add('motion-ready');
+ setTimeout(()=>{let i=0;const timer=setInterval(()=>{if(i)chars[i-1].classList.remove('cursor');if(i===chars.length){clearInterval(timer);return}chars[i].classList.add('shown','cursor');i++},65)},780);
+ function roll(el,group){
+   const target=el.textContent;el.setAttribute('aria-label',target);
+   if(!Element.prototype.animate)return;
+   const visual=document.createElement('span');visual.className='reel-value';visual.setAttribute('aria-hidden','true');
+   [...target].forEach((char,i)=>{
+     if(!/\d/.test(char)){visual.append(document.createTextNode(char));return;}
+     const win=document.createElement('span');win.className='reel-window';
+     const strip=document.createElement('span');strip.className='reel-strip';
+     const digits=Array.from({length:24+i*3},(_,j)=>(j+3*i)%10).concat(Number(char));
+     digits.forEach(d=>{const cell=document.createElement('span');cell.textContent=d;strip.append(cell)});
+     win.append(strip);visual.append(win);
+     strip.animate([{transform:'translateY(0)'},{transform:`translateY(-${(digits.length-1)*1.25}em)`}],{duration:1900+i*180+group*170,delay:group*100,easing:'cubic-bezier(.12,.65,.18,1)',fill:'forwards'});
+   });
+   el.replaceChildren(visual);
+ }
+ function typeScale(el){
+   const target=el.textContent;el.setAttribute('aria-label',target);
+   const visual=document.createElement('span');visual.setAttribute('aria-hidden','true');visual.className='scale-typing';
+   const chars=[...target].map(c=>{const span=document.createElement('span');span.textContent=c;visual.append(span);return span});
+   el.replaceChildren(visual);el.classList.add('arrived');
+   chars.forEach((c,i)=>setTimeout(()=>{if(i)chars[i-1].classList.remove('typing-cursor');c.classList.add('typed','typing-cursor');if(i===chars.length-1)setTimeout(()=>c.classList.remove('typing-cursor'),450)},i*135));
+ }
 
-// ACTIVE NAV
-const sections = document.querySelectorAll('section[id]');
-window.addEventListener('scroll', () => {
-  const scrollY = window.scrollY + 100;
-  sections.forEach(section => {
-    const top = section.offsetTop;
-    const height = section.offsetHeight;
-    const id = section.getAttribute('id');
-    const link = document.querySelector(`.nav-links a[href="#${id}"]`);
-    if (link) link.style.color = scrollY >= top && scrollY < top + height ? 'var(--rose)' : '';
-  });
-});
+ const observer=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;const el=e.target;observer.unobserve(el);if(el.matches('.drop-heading'))el.classList.add('arrived');else if(el.matches('.metrics strong'))roll(el,[...document.querySelectorAll('.metrics strong')].indexOf(el));else{const words=el.children;setTimeout(()=>words[0].classList.add('arrived'),150);setTimeout(()=>words[1].classList.add('arrived'),650);setTimeout(()=>typeScale(words[2]),1200)}}},{threshold:.2});
+ document.querySelectorAll('.drop-heading,.metrics strong,.sequence-heading').forEach(el=>observer.observe(el));
+})();
