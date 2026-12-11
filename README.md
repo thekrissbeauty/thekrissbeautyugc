@@ -1,2 +1,0 @@
-# Kriss Beauty website redesign
-Upload index.html, style.css, script.js, kriss-photo.jpg and creative-strategy.html to the existing GitHub Pages repository root, replacing existing files. Keep a backup. The standalone creative strategy page is retained unchanged. Contact opens a mailto draft, not a server submission. Historical portfolio links and counts are retained from the supplied source; verify before publishing.
